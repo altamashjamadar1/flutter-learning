@@ -1,18 +1,16 @@
-# Flutter Practice
+# singup_app
 
-This repository is for practicing Flutter development — covering basics, widgets, layouts, and simple app examples like login and signup pages.
+A new Flutter project.
 
-## Contents
-- Widget practice
-- Layout and UI experiments
-- Small apps (Login, Signup, Counter, etc.)
+## Getting Started
 
-## How to Run
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/flutter-practice.git
-2. Open the project in VS Code or Android Studio.
+This project is a starting point for a Flutter application.
 
-3. Run with:
+A few resources to get you started if this is your first Flutter project:
 
-  flutter run
+- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
