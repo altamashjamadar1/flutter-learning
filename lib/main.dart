@@ -10,187 +10,192 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Camp Scheduler',
       debugShowCheckedModeBanner: false,
-      home: const SignUpPage(),
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const SimpleCampForm(),
     );
   }
 }
 
-class SignUpPage extends StatefulWidget {
-  const SignUpPage({super.key});
+class SimpleCampForm extends StatefulWidget {
+  const SimpleCampForm({super.key});
 
   @override
-  State<SignUpPage> createState() => _SignUpPageState();
+  State<SimpleCampForm> createState() => _SimpleCampFormState();
 }
 
-class _SignUpPageState extends State<SignUpPage> {
+class _SimpleCampFormState extends State<SimpleCampForm> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _usernameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
+  final TextEditingController _campNameController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _objectiveController = TextEditingController();
+  final TextEditingController _organizerController = TextEditingController();
+
+  String? _campType;
+  DateTime? _selectedDate;
+  TimeOfDay? _selectedTime;
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2024),
+      lastDate: DateTime(2030),
+    );
+
+    if (picked != null) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (picked != null) {
+      setState(() {
+        _selectedTime = picked;
+      });
+    }
+  }
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Camp Scheduled Successfully!")),
+      );
+
+      print("Camp Name: ${_campNameController.text}");
+      print("Camp Type: $_campType");
+      print("Objective: ${_objectiveController.text}");
+      print("Date: $_selectedDate");
+      print("Time: $_selectedTime");
+
+      print("Location: ${_locationController.text}");
+      print("Organizer: ${_organizerController.text}");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      appBar: AppBar(title: const Text("Schedule Camp")),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 40),
-            const Text(
-              "Sign up",
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              "Create your account",
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 40),
-
-            Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  _buildTextField(
-                    controller: _usernameController,
-                    label: "Username",
-                    icon: Icons.person_outline,
-                    validator: (value) {
-                      if (value!.isEmpty) return "Please enter Username";
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    controller: _emailController,
-                    label: "Email",
-                    icon: Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return "Please enter Email";
-                      }
-
-                      if (!RegExp(
-                        r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                      ).hasMatch(value)) {
-                        return "Enter a valid Email";
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    controller: _passwordController,
-                    label: "Password",
-                    icon: Icons.lock_outline,
-                    isPassword: true,
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return "Please enter Password";
-                      }
-                      if (value.length < 6) {
-                        return "Password must be at least 6 characters";
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    controller: _confirmPasswordController,
-                    label: "Confirm Password",
-                    icon: Icons.lock_outline,
-                    isPassword: true,
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return "Please confirm Password";
-                      }
-                      if (value != _passwordController.text) {
-                        return "Passwords do not match";
-                      }
-                      return null;
-                    },
-                  ),
-                ],
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              // Camp Name
+              TextFormField(
+                controller: _campNameController,
+                decoration: const InputDecoration(
+                  labelText: "Camp Name",
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) => value!.isEmpty ? "Enter camp name" : null,
               ),
-            ),
-            const SizedBox(height: 30),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Signup Successful ✅")),
-                    );
-                  }
+              const SizedBox(height: 12),
+
+              DropdownButtonFormField<String>(
+                value: _campType,
+                decoration: const InputDecoration(
+                  labelText: "Camp Type",
+                  border: OutlineInputBorder(),
+                ),
+                items: ["Medical", "Training", "Awareness", "Other"]
+                    .map(
+                      (type) =>
+                          DropdownMenuItem(value: type, child: Text(type)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _campType = value;
+                  });
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepOrange,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                child: const Text("Sign up", style: TextStyle(fontSize: 16)),
+                validator: (value) =>
+                    value == null ? "Select a camp type" : null,
               ),
-            ),
+              const SizedBox(height: 12),
 
-            const SizedBox(height: 20),
+              TextFormField(
+                controller: _objectiveController,
+                decoration: const InputDecoration(
+                  labelText: "Objective",
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) => value!.isEmpty ? "Enter objective" : null,
+              ),
+              const SizedBox(height: 12),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text("Already have an account? "),
-                GestureDetector(
-                  onTap: () {
-                    // Navigate to Login page
-                  },
-                  child: const Text(
-                    "Login",
-                    style: TextStyle(
-                      color: Colors.deepOrange,
-                      fontWeight: FontWeight.bold,
-                    ),
+              InkWell(
+                onTap: _pickDate,
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: "Camp Date",
+                    border: OutlineInputBorder(),
+                  ),
+                  child: Text(
+                    _selectedDate == null
+                        ? "Select Date"
+                        : "${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}",
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+              ),
+              const SizedBox(height: 12),
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    bool isPassword = false,
-    TextInputType keyboardType = TextInputType.text,
-    String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: isPassword,
-      keyboardType: keyboardType,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-        filled: true,
-        fillColor: Colors.orange.shade50,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+              InkWell(
+                onTap: _pickTime,
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: "Camp Time",
+                    border: OutlineInputBorder(),
+                  ),
+                  child: Text(
+                    _selectedTime == null
+                        ? "Select Time"
+                        : _selectedTime!.format(context),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              TextFormField(
+                controller: _locationController,
+                decoration: const InputDecoration(
+                  labelText: "Location",
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) => value!.isEmpty ? "Enter location" : null,
+              ),
+              const SizedBox(height: 12),
+
+              TextFormField(
+                controller: _organizerController,
+                decoration: const InputDecoration(
+                  labelText: "Organizer / Institution Name",
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) =>
+                    value!.isEmpty ? "Enter organizer name" : null,
+              ),
+              const SizedBox(height: 20),
+
+              ElevatedButton(
+                onPressed: _submitForm,
+                child: const Text("Submit"),
+              ),
+            ],
+          ),
         ),
       ),
-      validator: validator,
     );
   }
 }
